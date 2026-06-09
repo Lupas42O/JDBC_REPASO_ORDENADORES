@@ -1,6 +1,7 @@
 package ordenadorRepasoJDBC;
 
 import java.awt.EventQueue;
+import java.awt.Label;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -45,7 +46,7 @@ public class App {
 				} catch (Exception e) {
 					e.printStackTrace();
 				}
-			}
+						}
 		});
 	}
 
@@ -59,8 +60,9 @@ public class App {
 	/**
 	 * Initialize the contents of the frame.
 	 */
-	void mostrarTabla(DefaultTableModel model) {
+	void mostrarTabla(DefaultTableModel model, JLabel lblStock, JLabel lblGanancias) {
 		try {
+			double total = 0;
 			model.setRowCount(0);
 			Statement stmt = con.createStatement();
 			ResultSet rs = stmt.executeQuery("SELECT * FROM ordenadores");
@@ -72,8 +74,13 @@ public class App {
 				row[3] = rs.getInt("puertos");
 				row[4] = rs.getDouble("precio");
 				row[5] = rs.getInt("unidades");
+				total += rs.getDouble("precio") * rs.getInt("unidades");
 				model.addRow(row);
 			}
+			ResultSet rsStock = stmt.executeQuery("SELECT SUM(unidades) FROM ordenadores");
+			rsStock.next();
+			lblStock.setText(rsStock.getString(1));
+			lblGanancias.setText(String.valueOf(total));
 		} catch (SQLException e) {
 			e.printStackTrace();
 		}
@@ -116,7 +123,7 @@ public class App {
 			JScrollPane scrollPane = new JScrollPane(table);
 			scrollPane.setBounds(34, 12, 462, 202);
 			frame.getContentPane().add(scrollPane);
-			mostrarTabla(model);
+			
 
 			JLabel lblId = new JLabel("Id:");
 			lblId.setBounds(44, 234, 60, 17);
@@ -129,7 +136,20 @@ public class App {
 			JLabel lblTamaoDisco = new JLabel("Tamaño Disco:");
 			lblTamaoDisco.setBounds(34, 296, 99, 17);
 			frame.getContentPane().add(lblTamaoDisco);
+			
+			JLabel lblUnidadesTotales = new JLabel("Unidades totales:");
+			lblUnidadesTotales.setBounds(455, 267, 105, 17);
+			frame.getContentPane().add(lblUnidadesTotales);
+			
+			JLabel lblStockTotal = new JLabel("");
+			lblStockTotal.setBounds(492, 296, 60, 17);
+			frame.getContentPane().add(lblStockTotal);
+			
+			JLabel lblGananciasAlVender = new JLabel("Ganancias al vender todo:");
+			lblGananciasAlVender.setBounds(455, 329, 171, 17);
+			frame.getContentPane().add(lblGananciasAlVender);
 
+			
 			textId = new JTextField();
 			textId.setEditable(false);
 			textId.setBounds(147, 226, 114, 21);
@@ -158,7 +178,11 @@ public class App {
 			JLabel lblPrecio = new JLabel("Precio:");
 			lblPrecio.setBounds(34, 362, 60, 17);
 			frame.getContentPane().add(lblPrecio);
-
+			
+			JLabel lblGanancias = new JLabel("");
+			lblGanancias.setBounds(492, 382, 60, 17);
+			frame.getContentPane().add(lblGanancias);
+			
 			JLabel lblUnidades = new JLabel("Unidades:");
 			lblUnidades.setBounds(34, 396, 60, 17);
 			frame.getContentPane().add(lblUnidades);
@@ -172,7 +196,9 @@ public class App {
 			textUnidades.setBounds(147, 394, 114, 21);
 			frame.getContentPane().add(textUnidades);
 			textUnidades.setColumns(10);
-
+			
+			mostrarTabla(model,lblStockTotal,lblGanancias);
+			
 			JButton btnInsertar = new JButton("Insertar");
 			btnInsertar.addMouseListener(new MouseAdapter() {
 				@Override
@@ -217,7 +243,7 @@ public class App {
 							pstmt.setInt(5, Integer.parseInt(textUnidades.getText()));
 							pstmt.executeUpdate();
 							pstmt.close();
-							mostrarTabla(model);
+							mostrarTabla(model, lblStockTotal, lblGanancias);
 						}
 					} catch (SQLException ex) {
 						ex.printStackTrace();
@@ -273,7 +299,7 @@ public class App {
 							pstmt.setInt(6, Integer.parseInt(textId.getText()));
 							pstmt.executeUpdate();
 							pstmt.close();
-							mostrarTabla(model);
+							mostrarTabla(model, lblStockTotal, lblGanancias);
 						}
 					} catch (SQLException ex) {
 						ex.printStackTrace();
@@ -292,13 +318,16 @@ public class App {
 						pstmt.setInt(1, Integer.parseInt(textId.getText()));
 						pstmt.executeUpdate();
 						pstmt.close();
-						mostrarTabla(model);
+						mostrarTabla(model, lblStockTotal, lblGanancias);
 					}catch(SQLException ex) {ex.printStackTrace();}
 				}
 			});
 			btnBorrar.setBounds(303, 391, 105, 27);
 			frame.getContentPane().add(btnBorrar);
-
+			
+			
+			
+			
 		} catch (SQLException e) {
 			e.printStackTrace();
 		}
